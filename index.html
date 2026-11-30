@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PETAFIL — Sistem Ketertelusuran Batch & Kendali Mutu rPET</title>
+  <title>PETAFIL — Sistem Ketertelusuran Batch &amp; Kendali Mutu rPET</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -34,18 +34,29 @@
     }
   </script>
   <style>
-    body { background-color: #f8fafc; color: #0f172a; }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
     .tab-active {
       background-color: #059669;
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
     }
-    .qr-pattern {
-      background-image: 
-        radial-gradient(#0f172a 2px, transparent 2px),
-        radial-gradient(#0f172a 2px, #ffffff 2px);
-      background-size: 12px 12px;
-      background-position: 0 0, 6px 6px;
+    .qr-matrix {
+      background-image:
+        linear-gradient(45deg, #0f172a 25%, transparent 25%),
+        linear-gradient(-45deg, #0f172a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #0f172a 75%),
+        linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+    }
+    @media print {
+      header, .no-print, #toast, #modal-new-batch { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
     }
   </style>
 </head>
@@ -53,26 +64,26 @@
 
   <!-- Top Navbar -->
   <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center text-white font-extrabold text-xl shadow-inner">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center text-white font-extrabold text-lg shadow-inner shrink-0">
           <i class="fa-solid fa-recycle"></i>
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-extrabold text-lg tracking-tight">PETAFIL</span>
-            <span class="text-[11px] font-mono bg-brand-900 text-brand-100 border border-brand-700 px-2 py-0.5 rounded-full">v1.0 PROTOTYPE</span>
+            <span class="text-[11px] font-mono bg-brand-900 text-brand-100 border border-brand-700 px-2 py-0.5 rounded-full shrink-0">v1.1 PROTOTYPE</span>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block">Sistem Ketertelusuran Batch & Kendali Mutu Limbah Botol PET Kampus</p>
+          <p class="text-xs text-slate-400 truncate hidden sm:block">Sistem Ketertelusuran Batch &amp; Kendali Mutu Limbah Botol PET Kampus</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-4 text-xs">
-        <div class="hidden md:flex flex-col text-right">
-          <span class="text-slate-300 font-semibold">Nico Alfianto</span>
+      <div class="flex items-center gap-3 sm:gap-4 text-xs shrink-0">
+        <div class="hidden md:flex flex-col text-right leading-tight">
+          <span class="text-slate-200 font-semibold">Nico Alfianto</span>
           <span class="text-slate-400">Sistem Informasi • UBSI</span>
         </div>
-        <button onclick="openNewBatchModal()" class="bg-brand-600 hover:bg-brand-500 text-white font-semibold px-3.5 py-2 rounded-lg flex items-center gap-2 transition shadow-sm cursor-pointer">
+        <button type="button" onclick="openNewBatchModal()" class="bg-brand-600 hover:bg-brand-500 text-white font-semibold px-3.5 py-2 rounded-lg flex items-center gap-2 transition shadow-sm cursor-pointer">
           <i class="fa-solid fa-plus"></i>
           <span>Registrasi Batch Baru</span>
         </button>
@@ -81,25 +92,25 @@
   </header>
 
   <!-- Navigation Tabs -->
-  <div class="bg-white border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap gap-2">
-      <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn tab-active px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
-        <i class="fa-solid fa-chart-line"></i> Quality & Impact Dashboard
+  <nav aria-label="Navigasi Modul PETAFIL" class="bg-white border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-2 overflow-x-auto">
+      <button type="button" onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn tab-active px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition cursor-pointer shrink-0 whitespace-nowrap">
+        <i class="fa-solid fa-chart-line"></i> Quality &amp; Impact Dashboard
       </button>
-      <button onclick="switchTab('qgate')" id="btn-qgate" class="tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+      <button type="button" onclick="switchTab('qgate')" id="btn-qgate" class="tab-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition cursor-pointer shrink-0 whitespace-nowrap">
         <i class="fa-solid fa-shield-halved"></i> 1. Material Quality Gate
       </button>
-      <button onclick="switchTab('passport')" id="btn-passport" class="tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+      <button type="button" onclick="switchTab('passport')" id="btn-passport" class="tab-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition cursor-pointer shrink-0 whitespace-nowrap">
         <i class="fa-solid fa-qrcode"></i> 2. Batch Material Passport
       </button>
-      <button onclick="switchTab('massflow')" id="btn-massflow" class="tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
-        <i class="fa-solid fa-scale-balanced"></i> 3. Neraca Massa & Ekstrusi
+      <button type="button" onclick="switchTab('massflow')" id="btn-massflow" class="tab-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition cursor-pointer shrink-0 whitespace-nowrap">
+        <i class="fa-solid fa-scale-balanced"></i> 3. Neraca Massa &amp; Ekstrusi
       </button>
-      <button onclick="switchTab('rab')" id="btn-rab" class="tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
-        <i class="fa-solid fa-coins"></i> Alur & Estimasi Biaya
+      <button type="button" onclick="switchTab('rab')" id="btn-rab" class="tab-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition cursor-pointer shrink-0 whitespace-nowrap">
+        <i class="fa-solid fa-coins"></i> Alur &amp; Estimasi Biaya
       </button>
     </div>
-  </div>
+  </nav>
 
   <!-- Main Content -->
   <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -109,128 +120,124 @@
       <!-- KPI Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex justify-between items-start">
+          <div class="flex justify-between items-start gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total PET Terkumpul</span>
-            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-bottle-water"></i></span>
+            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-bottle-water"></i></span>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
-            <span id="kpi-collected" class="text-3xl font-extrabold text-slate-900 font-mono">48.50</span>
+            <span id="kpi-collected" class="text-3xl font-extrabold text-slate-900 font-mono tabular-nums">48.50</span>
             <span class="text-sm font-semibold text-slate-500">kg</span>
           </div>
-          <p class="text-xs text-emerald-600 font-medium mt-1"><i class="fa-solid fa-arrow-trend-up"></i> Dari 4 Batch Titik Kampus</p>
+          <p id="kpi-batch-count" class="text-xs text-emerald-600 font-medium mt-1.5"><i class="fa-solid fa-layer-group mr-1"></i> Dari 4 Batch Titik Kampus</p>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex justify-between items-start">
+          <div class="flex justify-between items-start gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tingkat Penerimaan</span>
-            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-check-double"></i></span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-check-double"></i></span>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
-            <span id="kpi-acceptance" class="text-3xl font-extrabold text-emerald-600 font-mono">86.2%</span>
+            <span id="kpi-acceptance" class="text-3xl font-extrabold text-emerald-600 font-mono tabular-nums">86.2%</span>
           </div>
-          <p class="text-xs text-slate-500 mt-1">Lolos Material Quality Gate (#1 PET)</p>
+          <p class="text-xs text-slate-500 mt-1.5">Lolos Material Quality Gate (#1 PET)</p>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex justify-between items-start">
+          <div class="flex justify-between items-start gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Rendemen Filamen</span>
-            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-ring"></i></span>
+            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-ring"></i></span>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
-            <span id="kpi-yield" class="text-3xl font-extrabold text-slate-900 font-mono">78.4%</span>
+            <span id="kpi-yield" class="text-3xl font-extrabold text-slate-900 font-mono tabular-nums">78.4%</span>
           </div>
-          <p class="text-xs text-slate-500 mt-1">Target diameter 1,75 ± 0,05 mm</p>
+          <p class="text-xs text-slate-500 mt-1.5">Target diameter 1,75 ± 0,05 mm</p>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex justify-between items-start">
+          <div class="flex justify-between items-start gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Konsumsi Sumber Daya</span>
-            <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
+            <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-bolt"></i></span>
           </div>
-          <div class="mt-3 flex items-baseline gap-3">
+          <div class="mt-3 flex items-baseline gap-3 flex-wrap">
             <div>
-              <span id="kpi-water" class="text-xl font-extrabold text-slate-900 font-mono">142</span>
+              <span id="kpi-water" class="text-xl font-extrabold text-slate-900 font-mono tabular-nums">142</span>
               <span class="text-xs font-semibold text-slate-500">L Air</span>
             </div>
             <span class="text-slate-300">|</span>
             <div>
-              <span id="kpi-power" class="text-xl font-extrabold text-slate-900 font-mono">18.4</span>
+              <span id="kpi-power" class="text-xl font-extrabold text-slate-900 font-mono tabular-nums">18.4</span>
               <span class="text-xs font-semibold text-slate-500">kWh</span>
             </div>
           </div>
-          <p class="text-xs text-slate-500 mt-1">Audit keberlanjutan terukur per siklus</p>
+          <p class="text-xs text-slate-500 mt-1.5">Audit keberlanjutan terukur per siklus</p>
         </div>
       </div>
 
-      <!-- Visual Mass Balance & Diameter Chart -->
+      <!-- Visual Mass Balance & Output -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Mass Flow Bar Breakdown -->
         <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center justify-between gap-2 mb-4">
             <div>
               <h2 class="text-base font-bold text-slate-900">Neraca Massa Kumulatif (Material Flow Tracking)</h2>
               <p class="text-xs text-slate-500">Distribusi aliran massa botol PET dari pengumpulan hingga filamen rPET layak cetak</p>
             </div>
-            <span class="text-xs font-mono bg-slate-100 px-2.5 py-1 rounded-md text-slate-700 font-semibold">Satuan: kg</span>
+            <span class="text-xs font-mono bg-slate-100 px-2.5 py-1 rounded-md text-slate-700 font-semibold shrink-0">Satuan: kg</span>
           </div>
 
-          <div id="mass-bars" class="space-y-4 mt-5">
-            <!-- Populated by JS -->
-          </div>
+          <div id="mass-bars" class="space-y-4 mt-5"></div>
 
           <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap gap-4 text-xs text-slate-600">
             <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500"></span> Massa Terkumpul</div>
             <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Diterima Quality Gate</div>
             <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500"></span> Serpihan Kering (Flakes)</div>
             <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-600"></span> Filamen Layak (1,75 mm)</div>
-            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500"></span> Ditolak / Residu (Tutup & Label)</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500"></span> Ditolak &amp; Residu</div>
           </div>
         </div>
 
-        <!-- Output Produk Fungsional Kampus -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">Produk Fungsional Kampus</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Pemanfaatan rPET non-struktural & non-kritis</p>
+            <p class="text-xs text-slate-500 mt-0.5">Pemanfaatan rPET non-struktural &amp; non-kritis</p>
 
             <div class="mt-4 space-y-3">
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-seedling"></i></div>
-                  <div>
-                    <p class="text-sm font-bold text-slate-800">Penanda Tanaman (Plant Label)</p>
-                    <p class="text-xs text-slate-500">Taman Kampus & Hidroponik</p>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-seedling"></i></div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-slate-800 truncate">Penanda Tanaman (Plant Label)</p>
+                    <p class="text-xs text-slate-500 truncate">Taman Kampus &amp; Hidroponik</p>
                   </div>
                 </div>
-                <span class="font-mono font-bold text-sm text-emerald-700">120 pcs</span>
+                <span class="font-mono font-bold text-sm text-emerald-700 shrink-0">120 pcs</span>
               </div>
 
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-plug"></i></div>
-                  <div>
-                    <p class="text-sm font-bold text-slate-800">Pengatur Kabel Meja</p>
-                    <p class="text-xs text-slate-500">Lab Komputer & Ruang Dosen</p>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-plug"></i></div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-slate-800 truncate">Pengatur Kabel Meja</p>
+                    <p class="text-xs text-slate-500 truncate">Lab Komputer &amp; Ruang Dosen</p>
                   </div>
                 </div>
-                <span class="font-mono font-bold text-sm text-blue-700">85 pcs</span>
+                <span class="font-mono font-bold text-sm text-blue-700 shrink-0">85 pcs</span>
               </div>
 
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-pen-ruler"></i></div>
-                  <div>
-                    <p class="text-sm font-bold text-slate-800">Wadah Alat Tulis (Desk Organizer)</p>
-                    <p class="text-xs text-slate-500">Administrasi Akademik</p>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-pen-ruler"></i></div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-slate-800 truncate">Wadah Alat Tulis</p>
+                    <p class="text-xs text-slate-500 truncate">Administrasi Akademik</p>
                   </div>
                 </div>
-                <span class="font-mono font-bold text-sm text-purple-700">34 pcs</span>
+                <span class="font-mono font-bold text-sm text-purple-700 shrink-0">34 pcs</span>
               </div>
             </div>
           </div>
 
-          <div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
-            <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
             <span><strong>Batasan Keselamatan:</strong> Tidak digunakan untuk wadah kontak pangan maupun komponen beban struktural.</span>
           </div>
         </div>
@@ -241,7 +248,7 @@
         <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-slate-900">Riwayat Batch Terdaftar (Batch Material Passport)</h2>
-            <p class="text-xs text-slate-500">Klik "Lihat Paspor QR" untuk menelusuri riwayat lengkap tiap batch</p>
+            <p class="text-xs text-slate-500">Klik "Paspor QR" untuk menelusuri riwayat lengkap tiap batch</p>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -257,9 +264,7 @@
                 <th class="py-3 px-4 font-bold text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody id="batch-table-body" class="divide-y divide-slate-100 text-sm">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="batch-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
       </div>
@@ -268,132 +273,127 @@
     <!-- ================= TAB 2: MATERIAL QUALITY GATE ================= -->
     <section id="tab-qgate" class="tab-content hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Inspection Checklist Form -->
         <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+          <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
             <div>
               <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 2 Operasional</span>
               <h2 class="text-xl font-extrabold text-slate-900">Inspeksi Material Quality Gate</h2>
             </div>
-            <span class="font-mono text-xs bg-slate-100 px-3 py-1.5 rounded-lg font-bold text-slate-700">SOP-QG-PET01</span>
+            <span class="font-mono text-xs bg-slate-100 px-3 py-1.5 rounded-lg font-bold text-slate-700 shrink-0">SOP-QG-PET01</span>
           </div>
 
           <div class="mt-5 space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Batch Aktif</label>
-                <select id="qg-batch-select" onchange="loadBatchToQGate()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-brand-600">
-                  <!-- Populated by JS -->
-                </select>
+                <label for="qg-batch-select" class="block text-xs font-bold text-slate-700 mb-1">Pilih Batch Aktif</label>
+                <select id="qg-batch-select" onchange="loadBatchToQGate()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-brand-600"></select>
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Massa Terkumpul Awal (kg)</label>
-                <input type="number" id="qg-initial-mass" step="0.1" value="12.5" oninput="evaluateQGate()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-brand-600" />
+                <label for="qg-initial-mass" class="block text-xs font-bold text-slate-700 mb-1">Massa Terkumpul Awal (kg)</label>
+                <input type="number" id="qg-initial-mass" step="0.1" min="0" value="14.0" oninput="evaluateQGate()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-brand-600" />
               </div>
             </div>
 
-            <div class="pt-2">
+            <div class="pt-1">
               <p class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Kriteria Pemeriksaan Fisik Bahan Baku</p>
               <div class="space-y-2.5">
-                <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
                   <div class="flex items-center gap-3">
-                    <input type="checkbox" id="chk-resin" checked onchange="evaluateQGate()" class="w-5 h-5 accent-brand-600 rounded" />
+                    <input type="checkbox" id="chk-resin" checked onchange="evaluateQGate()" class="w-5 h-5 accent-brand-600 rounded shrink-0" />
                     <div>
                       <span class="text-sm font-bold text-slate-800 block">Kode Resin Terverifikasi PET (#1)</span>
-                      <span class="text-xs text-slate-500">Bebas campuran polimer PVC, PS, atau botol buram non-PET</span>
+                      <span class="text-xs text-slate-500">Bebas campuran polimer PVC, PS, atau botol non-PET</span>
                     </div>
                   </div>
-                  <span class="text-xs font-mono font-bold px-2 py-1 rounded bg-slate-100 text-slate-600">WAJIB</span>
+                  <span class="text-xs font-mono font-bold px-2 py-1 rounded bg-slate-100 text-slate-600 shrink-0">WAJIB</span>
                 </label>
 
-                <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
                   <div class="flex items-center gap-3">
-                    <input type="checkbox" id="chk-contaminant" checked onchange="evaluateQGate()" class="w-5 h-5 accent-brand-600 rounded" />
+                    <input type="checkbox" id="chk-contaminant" checked onchange="evaluateQGate()" class="w-5 h-5 accent-brand-600 rounded shrink-0" />
                     <div>
                       <span class="text-sm font-bold text-slate-800 block">Bebas Kontaminan Berat (Minyak / Bahan Kimia / Tanah)</span>
-                      <span class="text-xs text-slate-500">Mencegah kerusakan ekstruder & degradasi polimer</span>
+                      <span class="text-xs text-slate-500">Menjaga kestabilan proses dan mencegah kerusakan alat</span>
                     </div>
                   </div>
-                  <span class="text-xs font-mono font-bold px-2 py-1 rounded bg-slate-100 text-slate-600">WAJIB</span>
+                  <span class="text-xs font-mono font-bold px-2 py-1 rounded bg-slate-100 text-slate-600 shrink-0">WAJIB</span>
                 </label>
 
-                <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
                   <div class="flex items-center gap-3">
-                    <input type="checkbox" id="chk-caplabel" checked onchange="evaluateQGate()" class="w-5 h-5 accent-brand-600 rounded" />
+                    <input type="checkbox" id="chk-caplabel" checked onchange="evaluateQGate()" class="w-5 h-5 accent-brand-600 rounded shrink-0" />
                     <div>
-                      <span class="text-sm font-bold text-slate-800 block">Tutup HDPE/PP, Cincin Leher & Label Terpisah</span>
-                      <span class="text-xs text-slate-500">Mencegah cacat mikrostruktur akibat kontaminasi HDPE (Vaucher et al., 2022)</span>
+                      <span class="text-sm font-bold text-slate-800 block">Tutup HDPE/PP, Cincin Leher &amp; Label Terpisah</span>
+                      <span class="text-xs text-slate-500">Mengurangi risiko dampak kontaminasi HDPE pada hasil cetak</span>
                     </div>
                   </div>
-                  <span class="text-xs font-mono font-bold px-2 py-1 rounded bg-amber-50 text-amber-700">PRA-PROSES</span>
+                  <span class="text-xs font-mono font-bold px-2 py-1 rounded bg-amber-50 text-amber-700 shrink-0">PRA-PROSES</span>
                 </label>
 
-                <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
                   <div class="flex items-center gap-3">
-                    <input type="checkbox" id="chk-clean" checked onchange="evaluateQGate()" class="w-5 h-5 accent-brand-600 rounded" />
+                    <input type="checkbox" id="chk-clean" checked onchange="evaluateQGate()" class="w-5 h-5 accent-brand-600 rounded shrink-0" />
                     <div>
-                      <span class="text-sm font-bold text-slate-800 block">Bebas Sisa Cairan Manis & Kotoran Organik</span>
-                      <span class="text-xs text-slate-500">Jika tidak terpenuhi, batch diarahkan ke jalur "Cuci Ulang"</span>
+                      <span class="text-sm font-bold text-slate-800 block">Bebas Sisa Cairan Manis &amp; Kotoran Organik</span>
+                      <span class="text-xs text-slate-500">Jika belum bersih, batch diarahkan ke jalur "Cuci Ulang"</span>
                     </div>
                   </div>
-                  <span class="text-xs font-mono font-bold px-2 py-1 rounded bg-amber-50 text-amber-700">KEBERSIHAN</span>
+                  <span class="text-xs font-mono font-bold px-2 py-1 rounded bg-amber-50 text-amber-700 shrink-0">KEBERSIHAN</span>
                 </label>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Massa Lolos Diterima (kg)</label>
-                <input type="number" id="qg-accepted-mass" step="0.1" value="11.0" oninput="evaluateQGate()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-bold text-emerald-700 focus:outline-none focus:border-brand-600" />
+                <label for="qg-accepted-mass" class="block text-xs font-bold text-slate-700 mb-1">Massa Lolos Diterima (kg)</label>
+                <input type="number" id="qg-accepted-mass" step="0.1" min="0" value="12.4" oninput="evaluateQGate()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-bold text-emerald-700 focus:outline-none focus:border-brand-600" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Massa Ditolak / Dialihkan ke Mitra (kg)</label>
-                <input type="number" id="qg-rejected-mass" step="0.1" value="1.5" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-mono font-bold text-rose-600" />
+                <label for="qg-rejected-mass" class="block text-xs font-bold text-slate-700 mb-1">Massa Ditolak / Dialihkan ke Mitra (kg)</label>
+                <input type="number" id="qg-rejected-mass" step="0.1" value="1.60" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-mono font-bold text-rose-600" />
               </div>
             </div>
 
-            <button onclick="saveQGateResult()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <button type="button" onclick="saveQGateResult()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
               <i class="fa-solid fa-floppy-disk"></i> Simpan Keputusan Quality Gate ke Paspor Batch
             </button>
           </div>
         </div>
 
-        <!-- Live Decision Output -->
         <div class="lg:col-span-5 space-y-6">
           <div id="qg-decision-card" class="bg-emerald-50 border-2 border-emerald-500 p-6 rounded-2xl transition-all">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Keputusan Sistem Otomatis</span>
               <span id="qg-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white">DITERIMA</span>
             </div>
-            <h3 id="qg-decision-title" class="text-2xl font-extrabold text-emerald-950 mt-3">Lolos ke Pencucian & Pencacahan</h3>
+            <h3 id="qg-decision-title" class="text-2xl font-extrabold text-emerald-950 mt-3">Lolos ke Pencucian &amp; Pencacahan</h3>
             <p id="qg-decision-desc" class="text-sm text-emerald-800 mt-2 leading-relaxed">
-              Seluruh parameter kode resin PET (#1) dan kebersihan terpenuhi. Batch siap diproses menjadi serpihan (flakes) dengan tingkat penerimaan <strong>88.0%</strong>.
+              Seluruh parameter kode resin PET (#1) dan kebersihan terpenuhi. Batch siap diproses dengan tingkat penerimaan <strong>88.6%</strong>.
             </p>
             <div class="mt-5 pt-4 border-t border-emerald-200/80 grid grid-cols-2 gap-3 text-center">
-              <div class="bg-white/80 p-3 rounded-xl">
+              <div class="bg-white/85 p-3 rounded-xl">
                 <span class="text-xs text-slate-500 block">Tingkat Penerimaan</span>
-                <span id="qg-rate-display" class="text-xl font-extrabold font-mono text-emerald-700">88.0%</span>
+                <span id="qg-rate-display" class="text-xl font-extrabold font-mono text-emerald-700">88.6%</span>
               </div>
-              <div class="bg-white/80 p-3 rounded-xl">
+              <div class="bg-white/85 p-3 rounded-xl">
                 <span class="text-xs text-slate-500 block">Dialihkan ke Mitra</span>
-                <span id="qg-divert-display" class="text-xl font-extrabold font-mono text-rose-600">1.5 kg</span>
+                <span id="qg-divert-display" class="text-xl font-extrabold font-mono text-rose-600">1.60 kg</span>
               </div>
             </div>
           </div>
 
-          <!-- Mengapa Quality Gate Penting -->
           <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <i class="fa-solid fa-microscope text-brand-600"></i> Landasan Teknis Quality Gate
             </h3>
             <ul class="mt-3 space-y-2.5 text-xs text-slate-600 leading-relaxed">
-              <li class="flex items-start gap-2">
-                <i class="fa-solid fa-circle-check text-brand-500 mt-0.5"></i>
-                <span><strong>Pencegahan Kontaminasi HDPE:</strong> Tutup botol berbahan HDPE memiliki titik leleh berbeda yang memicu rongga mikro dan menurunkan kekuatan tarik rPET.</span>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-brand-500 mt-0.5 shrink-0"></i>
+                <span><strong>Evaluasi Komposisi &amp; Kontaminasi:</strong> Pemisahan tutup/label dan pemeriksaan bahan baku membantu menjaga kestabilan proses konversi serta mutu hasil cetak.</span>
               </li>
-              <li class="flex items-start gap-2">
-                <i class="fa-solid fa-circle-check text-brand-500 mt-0.5"></i>
-                <span><strong>Akuntabilitas Residu:</strong> Material yang ditolak tetap tercatat beratnya dan disalurkan ke mitra daur ulang lokal agar tidak berakhir di TPA.</span>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-brand-500 mt-0.5 shrink-0"></i>
+                <span><strong>Akuntabilitas Residu:</strong> Material yang ditolak tetap tercatat beratnya dan diarahkan ke mitra pengelolaan sesuai agar tidak dibuang sembarangan.</span>
               </li>
             </ul>
           </div>
@@ -403,37 +403,37 @@
 
     <!-- ================= TAB 3: BATCH MATERIAL PASSPORT ================= -->
     <section id="tab-passport" class="tab-content hidden">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
         <div class="bg-navy-900 text-white p-6 flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-4">
             <div class="w-16 h-16 bg-white p-2 rounded-xl flex items-center justify-center shrink-0">
-              <div class="w-full h-full qr-pattern border-2 border-slate-900 rounded"></div>
+              <div class="w-full h-full qr-matrix border-2 border-slate-900 rounded-sm"></div>
             </div>
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-mono bg-brand-600 px-2.5 py-0.5 rounded font-bold">BATCH MATERIAL PASSPORT</span>
-                <span id="pp-status-badge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">TERVERIFIKASI LAYAK</span>
+                <span id="pp-status-badge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">DITERIMA</span>
               </div>
               <h2 id="pp-batch-id" class="text-2xl font-extrabold font-mono mt-1">PET-2026-B01</h2>
-              <p id="pp-origin" class="text-xs text-slate-300">Titik Pengumpulan: Kantin Utama & Gedung Rektorat • Tanggal: 24 Nov 2026</p>
+              <p id="pp-origin" class="text-xs text-slate-300">Titik Pengumpulan: Kantin Utama &amp; Rektorat • Tanggal: 24 Nov 2026</p>
             </div>
           </div>
 
-          <div class="flex items-center gap-2">
-            <label class="text-xs text-slate-300">Pilih Batch:</label>
-            <select id="pp-batch-select" onchange="renderPassport()" class="bg-navy-800 border border-slate-600 text-white text-sm font-mono font-bold rounded-lg px-3 py-2 focus:outline-none">
-              <!-- Populated by JS -->
-            </select>
+          <div class="flex items-center gap-2 flex-wrap no-print">
+            <label for="pp-batch-select" class="text-xs text-slate-300">Pilih Batch:</label>
+            <select id="pp-batch-select" onchange="renderPassport()" class="bg-navy-800 border border-slate-600 text-white text-sm font-mono font-bold rounded-lg px-3 py-2 focus:outline-none"></select>
+            <button type="button" onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-print"></i> Cetak Paspor
+            </button>
           </div>
         </div>
 
         <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <!-- Column 1: Asal & Quality Gate -->
           <div class="border border-slate-200 rounded-xl p-5 space-y-3">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">1. Identitas & Quality Gate</h3>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">1. Identitas &amp; Quality Gate</h3>
             <div class="flex justify-between text-sm py-1.5 border-b border-slate-100">
               <span class="text-slate-500">Kode Resin</span>
-              <span class="font-bold text-slate-800">PET (#1) Terverifikasi</span>
+              <span class="font-bold text-slate-800">PET (#1)</span>
             </div>
             <div class="flex justify-between text-sm py-1.5 border-b border-slate-100">
               <span class="text-slate-500">Massa Terkumpul</span>
@@ -449,16 +449,15 @@
             </div>
           </div>
 
-          <!-- Column 2: Parameter Proses Termal & Ekstrusi -->
           <div class="border border-slate-200 rounded-xl p-5 space-y-3">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">2. Parameter Proses & Sumber Daya</h3>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">2. Parameter Proses &amp; Sumber Daya</h3>
             <div class="flex justify-between text-sm py-1.5 border-b border-slate-100">
               <span class="text-slate-500">Pengeringan Serpihan</span>
-              <span id="pp-dry-param" class="font-mono font-bold text-slate-800">65°C / 4 Jam</span>
+              <span id="pp-dry-param" class="font-mono font-bold text-slate-800">Terukur (Uji Awal)</span>
             </div>
             <div class="flex justify-between text-sm py-1.5 border-b border-slate-100">
-              <span class="text-slate-500">Suhu Nosel Ekstruder</span>
-              <span id="pp-ext-temp" class="font-mono font-bold text-slate-800">245°C</span>
+              <span class="text-slate-500">Metode Ekstrusi</span>
+              <span class="font-bold text-slate-800">Ekstruder Ulir Tunggal</span>
             </div>
             <div class="flex justify-between text-sm py-1.5 border-b border-slate-100">
               <span class="text-slate-500">Konsumsi Air Cuci</span>
@@ -470,24 +469,23 @@
             </div>
           </div>
 
-          <!-- Column 3: Evaluasi Mutu Filamen & Output -->
           <div class="border border-slate-200 rounded-xl p-5 space-y-3 bg-slate-50/70">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">3. Mutu Filamen & Hilirisasi</h3>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">3. Mutu Filamen &amp; Pemanfaatan</h3>
             <div class="flex justify-between text-sm py-1.5 border-b border-slate-200">
               <span class="text-slate-500">Diameter Rata-Rata</span>
               <span id="pp-diameter" class="font-mono font-extrabold text-slate-900">1.74 mm</span>
             </div>
             <div class="flex justify-between text-sm py-1.5 border-b border-slate-200">
               <span class="text-slate-500">Filamen Layak Cetak</span>
-              <span id="pp-filament" class="font-mono font-bold text-teal-700">9.80 kg</span>
+              <span id="pp-filament" class="font-mono font-bold text-teal-700">9.40 kg</span>
             </div>
             <div class="flex justify-between text-sm py-1.5 border-b border-slate-200">
               <span class="text-slate-500">Rendemen Filamen</span>
-              <span id="pp-yield" class="font-mono font-extrabold text-teal-700">81.67%</span>
+              <span id="pp-yield" class="font-mono font-extrabold text-teal-700">81.74%</span>
             </div>
             <div class="pt-1">
               <span class="text-xs text-slate-500 block">Tujuan Pemanfaatan Produk:</span>
-              <span id="pp-product" class="text-sm font-bold text-brand-700">Penanda Tanaman & Klip Kabel Lab</span>
+              <span id="pp-product" class="text-sm font-bold text-brand-700">Penanda Tanaman &amp; Pengatur Kabel Meja</span>
             </div>
           </div>
         </div>
@@ -500,40 +498,40 @@
         <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <div>
             <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 3 – 7 Operasional</span>
-            <h2 class="text-xl font-extrabold text-slate-900">Pencatatan Neraca Massa & Evaluasi Kinerja Batch</h2>
-            <p class="text-xs text-slate-500">Input hasil penimbangan setiap tahapan untuk menghitung otomatis Tingkat Penerimaan & Rendemen Filamen.</p>
+            <h2 class="text-xl font-extrabold text-slate-900">Pencatatan Neraca Massa &amp; Evaluasi Kinerja Batch</h2>
+            <p class="text-xs text-slate-500">Input hasil penimbangan setiap tahapan untuk menghitung otomatis Tingkat Penerimaan &amp; Rendemen Filamen.</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">1. Massa PET Terkumpul (kg)</label>
-              <input type="number" id="calc-collected" step="0.1" value="15.0" oninput="calculateMassBalance()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono font-bold" />
+              <label for="calc-collected" class="block text-xs font-bold text-slate-700 mb-1">1. Massa PET Terkumpul (kg)</label>
+              <input type="number" id="calc-collected" step="0.1" min="0" value="15.0" oninput="calculateMassBalance()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">2. Massa PET Diterima Quality Gate (kg)</label>
-              <input type="number" id="calc-accepted" step="0.1" value="13.2" oninput="calculateMassBalance()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono font-bold text-emerald-700" />
+              <label for="calc-accepted" class="block text-xs font-bold text-slate-700 mb-1">2. Massa PET Diterima Quality Gate (kg)</label>
+              <input type="number" id="calc-accepted" step="0.1" min="0" value="13.2" oninput="calculateMassBalance()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono font-bold text-emerald-700" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">3. Massa Serpihan Kering Diproses (kg)</label>
-              <input type="number" id="calc-flakes" step="0.1" value="12.0" oninput="calculateMassBalance()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono font-bold text-amber-700" />
+              <label for="calc-flakes" class="block text-xs font-bold text-slate-700 mb-1">3. Massa Serpihan Kering Diproses (kg)</label>
+              <input type="number" id="calc-flakes" step="0.1" min="0" value="12.0" oninput="calculateMassBalance()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono font-bold text-amber-700" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">4. Massa Filamen Layak 1,75 mm (kg)</label>
-              <input type="number" id="calc-filament" step="0.1" value="9.6" oninput="calculateMassBalance()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono font-bold text-teal-700" />
+              <label for="calc-filament" class="block text-xs font-bold text-slate-700 mb-1">4. Massa Filamen Layak 1,75 mm (kg)</label>
+              <input type="number" id="calc-filament" step="0.1" min="0" value="9.6" oninput="calculateMassBalance()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono font-bold text-teal-700" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Konsumsi Air Pencucian (Liter)</label>
-              <input type="number" id="calc-water" step="1" value="38" oninput="calculateMassBalance()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono" />
+              <label for="calc-water" class="block text-xs font-bold text-slate-700 mb-1">Konsumsi Air Pencucian (Liter)</label>
+              <input type="number" id="calc-water" step="1" min="0" value="38" oninput="calculateMassBalance()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Konsumsi Listrik Oven & Ekstruder (kWh)</label>
-              <input type="number" id="calc-power" step="0.1" value="5.1" oninput="calculateMassBalance()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono" />
+              <label for="calc-power" class="block text-xs font-bold text-slate-700 mb-1">Konsumsi Listrik Oven &amp; Ekstruder (kWh)</label>
+              <input type="number" id="calc-power" step="0.1" min="0" value="5.1" oninput="calculateMassBalance()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono" />
             </div>
           </div>
 
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1 font-mono">
-            <div>Rumus 1: Tingkat Penerimaan = (Massa PET Diterima / Massa PET Terkumpul) × 100%</div>
-            <div>Rumus 2: Rendemen Filamen = (Massa Filamen Layak / Massa PET Kering Diproses) × 100%</div>
+            <div>Tingkat Penerimaan = (Massa PET Diterima / Massa PET Terkumpul) × 100%</div>
+            <div>Rendemen Filamen = (Massa Filamen Layak / Massa PET Kering Diproses) × 100%</div>
           </div>
         </div>
 
@@ -549,7 +547,7 @@
                   <span id="res-acceptance" class="text-2xl font-extrabold font-mono text-brand-400">88.0%</span>
                 </div>
                 <div class="w-full bg-slate-700 h-2 rounded-full mt-2 overflow-hidden">
-                  <div id="bar-acceptance" class="bg-brand-500 h-full rounded-full" style="width: 88%"></div>
+                  <div id="bar-acceptance" class="bg-brand-500 h-full rounded-full transition-all duration-300" style="width: 88%"></div>
                 </div>
               </div>
 
@@ -559,7 +557,7 @@
                   <span id="res-yield" class="text-2xl font-extrabold font-mono text-amber-400">80.0%</span>
                 </div>
                 <div class="w-full bg-slate-700 h-2 rounded-full mt-2 overflow-hidden">
-                  <div id="bar-yield" class="bg-amber-400 h-full rounded-full" style="width: 80%"></div>
+                  <div id="bar-yield" class="bg-amber-400 h-full rounded-full transition-all duration-300" style="width: 80%"></div>
                 </div>
               </div>
 
@@ -569,7 +567,7 @@
                   <span id="res-rejected" class="text-base font-mono font-bold text-rose-400">1.80 kg</span>
                 </div>
                 <div>
-                  <span class="text-slate-400 block">Residu Tutup, Label & Susut</span>
+                  <span class="text-slate-400 block">Selisih &amp; Residu Proses</span>
                   <span id="res-residue" class="text-base font-mono font-bold text-slate-200">3.60 kg</span>
                 </div>
               </div>
@@ -577,8 +575,8 @@
           </div>
 
           <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-            <span>Intensitas Energi: <strong id="res-energy-intensity" class="text-white font-mono">0.53 kWh/kg</strong></span>
-            <span>Intensitas Air: <strong id="res-water-intensity" class="text-white font-mono">3.96 L/kg</strong></span>
+            <span>Energi / Filamen: <strong id="res-energy-intensity" class="text-white font-mono">0.53 kWh/kg</strong></span>
+            <span>Air / Filamen: <strong id="res-water-intensity" class="text-white font-mono">3.96 L/kg</strong></span>
           </div>
         </div>
       </div>
@@ -586,56 +584,54 @@
 
     <!-- ================= TAB 5: ALUR & ESTIMASI BIAYA ================= -->
     <section id="tab-rab" class="tab-content hidden space-y-6">
-      <!-- 7-Step Flow Overview -->
       <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
         <h2 class="text-base font-bold text-slate-900">Arsitektur 7 Tahapan Operasional PETAFIL</h2>
-        <p class="text-xs text-slate-500 mb-4">Integrasi alur fisik pengolahan mekanis dengan lapisan sistem digital berbasis batch</p>
+        <p class="text-xs text-slate-500 mb-4">Integrasi alur fisik pengolahan mekanis dengan pencatatan digital berbasis batch</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <span class="text-xs font-mono font-extrabold text-brand-600">01</span>
-            <p class="text-xs font-bold text-slate-900 mt-1">Pengumpulan & Registrasi QR</p>
-            <p class="text-[11px] text-slate-500 mt-1">Penimbangan awal di titik kampus</p>
+            <p class="text-xs font-bold text-slate-900 mt-1">Pengumpulan &amp; Identifikasi</p>
+            <p class="text-[11px] text-slate-500 mt-1">Timbang &amp; beri kode QR batch</p>
           </div>
           <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
             <span class="text-xs font-mono font-extrabold text-amber-700">02</span>
-            <p class="text-xs font-bold text-slate-900 mt-1">Material Quality Gate</p>
-            <p class="text-[11px] text-slate-600 mt-1">Cek PET #1, tutup HDPE & label</p>
+            <p class="text-xs font-bold text-slate-900 mt-1">Pemilahan &amp; Quality Gate</p>
+            <p class="text-[11px] text-slate-600 mt-1">Diterima, cuci ulang, atau dialihkan</p>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <span class="text-xs font-mono font-extrabold text-brand-600">03</span>
-            <p class="text-xs font-bold text-slate-900 mt-1">Pencucian & Pencacahan</p>
-            <p class="text-[11px] text-slate-500 mt-1">Air terukur & cacah jadi flakes</p>
+            <p class="text-xs font-bold text-slate-900 mt-1">Pembersihan &amp; Pencacahan</p>
+            <p class="text-[11px] text-slate-500 mt-1">Pisah tutup/label &amp; cacah flakes</p>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <span class="text-xs font-mono font-extrabold text-brand-600">04</span>
             <p class="text-xs font-bold text-slate-900 mt-1">Pengeringan Serpihan</p>
-            <p class="text-[11px] text-slate-500 mt-1">Oven termostatik cegah hidrolisis</p>
+            <p class="text-[11px] text-slate-500 mt-1">Parameter hasil uji pendahuluan</p>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <span class="text-xs font-mono font-extrabold text-brand-600">05</span>
-            <p class="text-xs font-bold text-slate-900 mt-1">Ekstrusi & Spooling</p>
-            <p class="text-[11px] text-slate-500 mt-1">Target diameter nominal 1,75 mm</p>
+            <p class="text-xs font-bold text-slate-900 mt-1">Konversi Filamen</p>
+            <p class="text-[11px] text-slate-500 mt-1">Ekstruder ulir tunggal (1,75 mm)</p>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <span class="text-xs font-mono font-extrabold text-brand-600">06</span>
-            <p class="text-xs font-bold text-slate-900 mt-1">Uji Mutu & Cetak 3D</p>
-            <p class="text-[11px] text-slate-500 mt-1">Produk fungsional non-kritis</p>
+            <p class="text-xs font-bold text-slate-900 mt-1">Evaluasi &amp; Pemanfaatan</p>
+            <p class="text-[11px] text-slate-500 mt-1">Uji cetak penanda &amp; klip kabel</p>
           </div>
           <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
             <span class="text-xs font-mono font-extrabold text-emerald-700">07</span>
-            <p class="text-xs font-bold text-slate-900 mt-1">Evaluasi Kinerja Batch</p>
-            <p class="text-[11px] text-slate-600 mt-1">Hitung Acceptance & Rendemen</p>
+            <p class="text-xs font-bold text-slate-900 mt-1">Pencatatan &amp; Evaluasi</p>
+            <p class="text-[11px] text-slate-600 mt-1">Dashboard neraca massa &amp; dampak</p>
           </div>
         </div>
       </div>
 
-      <!-- Tabel 2: Estimasi Biaya Kasar -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Estimasi Biaya Kasar Pengembangan Awal Fasilitas PETAFIL</h2>
-            <p class="text-xs text-slate-500">Printer 3D memanfaatkan fasilitas laboratorium mitra kampus sehingga tidak perlu pembelian unit baru</p>
+            <h2 class="text-base font-bold text-slate-900">Estimasi Biaya Kasar Pengembangan Awal PETAFIL</h2>
+            <p class="text-xs text-slate-500">Perkiraan perencanaan awal; belum termasuk printer 3D karena memanfaatkan fasilitas mitra</p>
           </div>
           <span class="font-mono text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg">
             Total: Rp 28.250.000 – Rp 43.000.000
@@ -646,53 +642,49 @@
             <thead>
               <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
                 <th class="py-3 px-4">No</th>
-                <th class="py-3 px-4">Komponen Kebutuhan</th>
-                <th class="py-3 px-4">Spesifikasi / Keterangan</th>
-                <th class="py-3 px-4 text-right">Estimasi Biaya (Rp)</th>
+                <th class="py-3 px-4">Kebutuhan</th>
+                <th class="py-3 px-4">Estimasi Biaya</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               <tr>
                 <td class="py-3 px-4 font-mono">1</td>
-                <td class="py-3 px-4 font-bold">Mesin pencacah plastik mini</td>
-                <td class="py-3 px-4 text-slate-600">Kapasitas skala laboratorium untuk serpihan botol PET</td>
-                <td class="py-3 px-4 text-right font-mono font-semibold">8.500.000</td>
+                <td class="py-3 px-4 font-semibold">Mesin pencacah plastik mini</td>
+                <td class="py-3 px-4 font-mono font-semibold">Rp8.500.000</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono">2</td>
-                <td class="py-3 px-4 font-bold">Mesin ekstruder filamen skala kecil</td>
-                <td class="py-3 px-4 text-slate-600">Ekstruder ulir tunggal dengan penggulung (spooler)</td>
-                <td class="py-3 px-4 text-right font-mono font-semibold">15.000.000 – 25.000.000</td>
+                <td class="py-3 px-4 font-semibold">Mesin ekstruder filamen skala kecil</td>
+                <td class="py-3 px-4 font-mono font-semibold">Rp15.000.000–25.000.000</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono">3</td>
-                <td class="py-3 px-4 font-bold">Oven pengering material</td>
-                <td class="py-3 px-4 text-slate-600">Pengering termostatik untuk kontrol kelembapan serpihan</td>
-                <td class="py-3 px-4 text-right font-mono font-semibold">2.000.000 – 4.000.000</td>
+                <td class="py-3 px-4 font-semibold">Oven pengering atau pengering material</td>
+                <td class="py-3 px-4 font-mono font-semibold">Rp2.000.000–4.000.000</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono">4</td>
-                <td class="py-3 px-4 font-bold">Peralatan pencucian dan wadah</td>
-                <td class="py-3 px-4 text-slate-600">Bak cuci, saringan, dan wadah penyortiran batch</td>
-                <td class="py-3 px-4 text-right font-mono font-semibold">500.000 – 1.000.000</td>
+                <td class="py-3 px-4 font-semibold">Peralatan pencucian dan wadah penyimpanan</td>
+                <td class="py-3 px-4 font-mono font-semibold">Rp500.000–1.000.000</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono">5</td>
-                <td class="py-3 px-4 font-bold">Timbangan digital dan mikrometer</td>
-                <td class="py-3 px-4 text-slate-600">Pengukuran neraca massa batch dan diameter filamen</td>
-                <td class="py-3 px-4 text-right font-mono font-semibold">500.000 – 1.000.000</td>
+                <td class="py-3 px-4 font-semibold">Timbangan digital dan alat ukur diameter</td>
+                <td class="py-3 px-4 font-mono font-semibold">Rp500.000–1.000.000</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono">6</td>
-                <td class="py-3 px-4 font-bold">Perlengkapan keselamatan dan ventilasi</td>
-                <td class="py-3 px-4 text-slate-600">Exhaust fan, sarung tangan tahan panas, dan APD</td>
-                <td class="py-3 px-4 text-right font-mono font-semibold">1.000.000 – 2.000.000</td>
+                <td class="py-3 px-4 font-semibold">Perlengkapan keselamatan dan ventilasi</td>
+                <td class="py-3 px-4 font-mono font-semibold">Rp1.000.000–2.000.000</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono">7</td>
-                <td class="py-3 px-4 font-bold">Bahan habis pakai dan pengujian awal</td>
-                <td class="py-3 px-4 text-slate-600">Spool kosong, label QR tahan air, dan uji kalibrasi</td>
-                <td class="py-3 px-4 text-right font-mono font-semibold">750.000 – 1.500.000</td>
+                <td class="py-3 px-4 font-semibold">Bahan habis pakai dan pengujian awal</td>
+                <td class="py-3 px-4 font-mono font-semibold">Rp750.000–1.500.000</td>
+              </tr>
+              <tr class="bg-slate-50 font-bold">
+                <td class="py-3 px-4" colspan="2">Total Estimasi Biaya Kasar</td>
+                <td class="py-3 px-4 font-mono text-brand-700">Rp28.250.000–43.000.000</td>
               </tr>
             </tbody>
           </table>
@@ -703,31 +695,31 @@
   </main>
 
   <!-- Modal Registrasi Batch Baru -->
-  <div id="modal-new-batch" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+  <div id="modal-new-batch" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 class="text-lg font-extrabold text-slate-900">Registrasi Batch Baru</h3>
-        <button onclick="closeNewBatchModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">Registrasi Batch Baru</h3>
+        <button type="button" onclick="closeNewBatchModal()" aria-label="Tutup modal" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div class="mt-4 space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Titik Pengumpulan Kampus</label>
+          <label for="new-origin" class="block text-xs font-bold text-slate-700 mb-1">Titik Pengumpulan Kampus</label>
           <select id="new-origin" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
             <option value="Kantin Utama Kampus">Kantin Utama Kampus</option>
-            <option value="Gedung Perkuliahan A & B">Gedung Perkuliahan A & B</option>
-            <option value="Perpustakaan & Co-Working Space">Perpustakaan & Co-Working Space</option>
-            <option value="Area Olahraga & Taman Kampus">Area Olahraga & Taman Kampus</option>
+            <option value="Gedung Perkuliahan A &amp; B">Gedung Perkuliahan A &amp; B</option>
+            <option value="Perpustakaan &amp; Co-Working Space">Perpustakaan &amp; Co-Working Space</option>
+            <option value="Area Olahraga &amp; Taman Kampus">Area Olahraga &amp; Taman Kampus</option>
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Berat Awal Terkumpul (kg)</label>
-          <input type="number" id="new-mass" step="0.1" value="10.0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-bold" />
+          <label for="new-mass" class="block text-xs font-bold text-slate-700 mb-1">Berat Awal Terkumpul (kg)</label>
+          <input type="number" id="new-mass" step="0.1" min="0.1" value="10.0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-bold" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Target Produk Hilirisasi</label>
-          <input type="text" id="new-product" value="Penanda Tanaman & Pengatur Kabel" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <label for="new-product" class="block text-xs font-bold text-slate-700 mb-1">Target Pemanfaatan Produk</label>
+          <input type="text" id="new-product" value="Penanda Tanaman &amp; Pengatur Kabel Meja" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
-        <button onclick="createNewBatch()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl transition cursor-pointer">
+        <button type="button" onclick="createNewBatch()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl transition cursor-pointer">
           Generate QR Batch Material Passport
         </button>
       </div>
@@ -735,13 +727,12 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-semibold hidden items-center gap-2 z-50">
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-semibold hidden items-center gap-2 z-50">
     <i class="fa-solid fa-circle-check text-brand-400"></i>
     <span id="toast-msg">Data tersimpan!</span>
   </div>
 
   <script>
-    // Initial Sample Data matching Proposal
     let batches = [
       {
         id: 'PET-2026-B01',
@@ -755,7 +746,7 @@
         diameter: 1.74,
         water: 36,
         power: 4.8,
-        product: 'Penanda Tanaman & Klip Kabel Lab'
+        product: 'Penanda Tanaman & Pengatur Kabel Meja'
       },
       {
         id: 'PET-2026-B02',
@@ -783,7 +774,7 @@
         diameter: 1.73,
         water: 42,
         power: 4.9,
-        product: 'Wadah Alat Tulis Akademik'
+        product: 'Penanda Tanaman Kampus'
       },
       {
         id: 'PET-2026-B04',
@@ -797,16 +788,26 @@
         diameter: 1.76,
         water: 30,
         power: 4.2,
-        product: 'Penanda Tanaman Hidroponik'
+        product: 'Penanda Tanaman & Klip Kabel'
       }
     ];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
       toast.classList.remove('hidden');
       toast.classList.add('flex');
-      setTimeout(() => {
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
         toast.classList.add('hidden');
         toast.classList.remove('flex');
       }, 3000);
@@ -826,40 +827,39 @@
     }
 
     function renderAll() {
-      // Calculate totals
       const totCollected = batches.reduce((s, b) => s + b.collected, 0);
       const totAccepted = batches.reduce((s, b) => s + b.accepted, 0);
       const totFlakes = batches.reduce((s, b) => s + b.flakes, 0);
       const totFilament = batches.reduce((s, b) => s + b.filament, 0);
       const totWater = batches.reduce((s, b) => s + b.water, 0);
       const totPower = batches.reduce((s, b) => s + b.power, 0);
-      const totRejectedAndResidue = totCollected - totFilament;
+      const totRejectedAndResidue = Math.max(0, totCollected - totFilament);
 
-      const acceptanceRate = totCollected > 0 ? ((totAccepted / totCollected) * 100).toFixed(1) : 0;
-      const yieldRate = totFlakes > 0 ? ((totFilament / totFlakes) * 100).toFixed(1) : 0;
+      const acceptanceRate = totCollected > 0 ? ((totAccepted / totCollected) * 100).toFixed(1) : '0.0';
+      const yieldRate = totFlakes > 0 ? ((totFilament / totFlakes) * 100).toFixed(1) : '0.0';
 
       document.getElementById('kpi-collected').textContent = totCollected.toFixed(2);
+      document.getElementById('kpi-batch-count').innerHTML = `<i class="fa-solid fa-layer-group mr-1"></i> Dari ${batches.length} Batch Titik Kampus`;
       document.getElementById('kpi-acceptance').textContent = acceptanceRate + '%';
       document.getElementById('kpi-yield').textContent = yieldRate + '%';
       document.getElementById('kpi-water').textContent = totWater.toFixed(0);
       document.getElementById('kpi-power').textContent = totPower.toFixed(1);
 
-      // Render Mass Flow Bars
       const massStages = [
         { label: '1. Massa Botol PET Terkumpul', val: totCollected, color: 'bg-blue-500' },
         { label: '2. Lolos Material Quality Gate', val: totAccepted, color: 'bg-emerald-500' },
         { label: '3. Serpihan Kering (Dry Flakes)', val: totFlakes, color: 'bg-amber-500' },
         { label: '4. Filamen rPET Layak (1,75 mm)', val: totFilament, color: 'bg-teal-600' },
-        { label: '5. Ditolak & Residu (Tutup/Label/Susut)', val: totRejectedAndResidue, color: 'bg-rose-500' }
+        { label: '5. Ditolak & Residu Proses', val: totRejectedAndResidue, color: 'bg-rose-500' }
       ];
 
-      const barsHtml = massStages.map(st => {
-        const pct = totCollected > 0 ? Math.min(100, (st.val / totCollected) * 100).toFixed(1) : 0;
+      document.getElementById('mass-bars').innerHTML = massStages.map(st => {
+        const pct = totCollected > 0 ? Math.min(100, (st.val / totCollected) * 100).toFixed(1) : '0.0';
         return `
           <div>
             <div class="flex justify-between text-xs font-semibold mb-1">
-              <span class="text-slate-700">${st.label}</span>
-              <span class="font-mono text-slate-900">${st.val.toFixed(2)} kg (${pct}%)</span>
+              <span class="text-slate-700">${escapeHtml(st.label)}</span>
+              <span class="font-mono text-slate-900 tabular-nums">${st.val.toFixed(2)} kg (${pct}%)</span>
             </div>
             <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
               <div class="${st.color} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
@@ -867,11 +867,8 @@
           </div>
         `;
       }).join('');
-      document.getElementById('mass-bars').innerHTML = barsHtml;
 
-      // Render Batch Table
-      const tbody = document.getElementById('batch-table-body');
-      tbody.innerHTML = batches.map((b, idx) => {
+      document.getElementById('batch-table-body').innerHTML = batches.map((b, idx) => {
         const badgeClass = b.status === 'Diterima'
           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
           : b.status === 'Cuci Ulang'
@@ -880,19 +877,19 @@
 
         return `
           <tr class="hover:bg-slate-50 transition">
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">${b.id}</td>
+            <td class="py-3.5 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">${escapeHtml(b.id)}</td>
             <td class="py-3.5 px-4">
-              <div class="font-semibold text-slate-800">${b.origin}</div>
-              <div class="text-xs text-slate-400">${b.date}</div>
+              <div class="font-semibold text-slate-800">${escapeHtml(b.origin)}</div>
+              <div class="text-xs text-slate-400">${escapeHtml(b.date)}</div>
             </td>
-            <td class="py-3.5 px-4">
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${badgeClass}">${b.status}</span>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${badgeClass}">${escapeHtml(b.status)}</span>
             </td>
-            <td class="py-3.5 px-4 text-right font-mono">${b.collected.toFixed(1)} / <strong>${b.accepted.toFixed(1)} kg</strong></td>
-            <td class="py-3.5 px-4 text-right font-mono font-bold text-teal-700">${b.filament.toFixed(1)} kg</td>
-            <td class="py-3.5 px-4 text-right font-mono">${b.diameter.toFixed(2)} mm</td>
-            <td class="py-3.5 px-4 text-center">
-              <button onclick="viewPassport(${idx})" class="text-xs font-bold text-brand-700 hover:text-brand-900 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-lg transition cursor-pointer">
+            <td class="py-3.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">${b.collected.toFixed(1)} / <strong>${b.accepted.toFixed(1)} kg</strong></td>
+            <td class="py-3.5 px-4 text-right font-mono font-bold text-teal-700 tabular-nums whitespace-nowrap">${b.filament.toFixed(1)} kg</td>
+            <td class="py-3.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">${b.diameter.toFixed(2)} mm</td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <button type="button" onclick="viewPassport(${idx})" class="text-xs font-bold text-brand-700 hover:text-brand-900 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-lg transition cursor-pointer">
                 <i class="fa-solid fa-qrcode mr-1"></i> Paspor QR
               </button>
             </td>
@@ -900,10 +897,15 @@
         `;
       }).join('');
 
-      // Populate Select Dropdowns
-      const optionsHtml = batches.map((b, i) => `<option value="${i}">${b.id} — ${b.origin}</option>`).join('');
+      const prevQg = document.getElementById('qg-batch-select').value || '0';
+      const prevPp = document.getElementById('pp-batch-select').value || '0';
+
+      const optionsHtml = batches.map((b, i) => `<option value="${i}">${escapeHtml(b.id)} — ${escapeHtml(b.origin)}</option>`).join('');
       document.getElementById('qg-batch-select').innerHTML = optionsHtml;
       document.getElementById('pp-batch-select').innerHTML = optionsHtml;
+
+      document.getElementById('qg-batch-select').value = batches[prevQg] ? prevQg : '0';
+      document.getElementById('pp-batch-select').value = batches[prevPp] ? prevPp : '0';
 
       renderPassport();
     }
@@ -915,12 +917,22 @@
     }
 
     function renderPassport() {
-      const idx = document.getElementById('pp-batch-select').value || 0;
-      const b = batches[idx];
+      const idx = parseInt(document.getElementById('pp-batch-select').value || '0', 10);
+      const b = batches[idx] || batches[0];
       if (!b) return;
 
       const accRate = b.collected > 0 ? ((b.accepted / b.collected) * 100).toFixed(2) : '0.00';
       const yieldRate = b.flakes > 0 ? ((b.filament / b.flakes) * 100).toFixed(2) : '0.00';
+
+      const statusBadge = document.getElementById('pp-status-badge');
+      statusBadge.textContent = b.status.toUpperCase();
+      if (b.status === 'Diterima') {
+        statusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } else if (b.status === 'Cuci Ulang') {
+        statusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      } else {
+        statusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
+      }
 
       document.getElementById('pp-batch-id').textContent = b.id;
       document.getElementById('pp-origin').textContent = `Titik Pengumpulan: ${b.origin} • Tanggal: ${b.date}`;
@@ -935,10 +947,10 @@
       document.getElementById('pp-product').textContent = b.product;
     }
 
-    // Quality Gate Simulation Logic
     function loadBatchToQGate() {
-      const idx = document.getElementById('qg-batch-select').value;
+      const idx = parseInt(document.getElementById('qg-batch-select').value || '0', 10);
       const b = batches[idx];
+      if (!b) return;
       document.getElementById('qg-initial-mass').value = b.collected;
       document.getElementById('qg-accepted-mass').value = b.accepted;
       evaluateQGate();
@@ -950,9 +962,12 @@
       const capOk = document.getElementById('chk-caplabel').checked;
       const cleanOk = document.getElementById('chk-clean').checked;
 
-      const initMass = parseFloat(document.getElementById('qg-initial-mass').value) || 0;
-      let accMass = parseFloat(document.getElementById('qg-accepted-mass').value) || 0;
-      if (accMass > initMass) accMass = initMass;
+      const initMass = Math.max(0, parseFloat(document.getElementById('qg-initial-mass').value) || 0);
+      let accMass = Math.max(0, parseFloat(document.getElementById('qg-accepted-mass').value) || 0);
+      if (accMass > initMass) {
+        accMass = initMass;
+        document.getElementById('qg-accepted-mass').value = initMass.toFixed(1);
+      }
 
       const rejMass = Math.max(0, initMass - accMass);
       document.getElementById('qg-rejected-mass').value = rejMass.toFixed(2);
@@ -971,50 +986,52 @@
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-600 text-white';
         badge.textContent = 'DITOLAK';
         title.className = 'text-2xl font-extrabold text-rose-950 mt-3';
-        title.textContent = 'Dialihkan ke Mitra Daur Ulang';
+        title.textContent = 'Dialihkan ke Pengelolaan Mitra';
         desc.className = 'text-sm text-rose-800 mt-2 leading-relaxed';
-        desc.innerHTML = 'Terdeteksi polimer non-PET (#1) atau kontaminasi berat. Batch ditolak demi menjaga integritas mesin ekstruder dan dicatat pengalihannya.';
+        desc.innerHTML = 'Terdapat kendala pada verifikasi resin PET (#1) atau kontaminasi berat. Material dialihkan ke jalur pengelolaan lain dan dicatat pada batch.';
       } else if (!capOk || !cleanOk) {
         card.className = 'bg-amber-50 border-2 border-amber-500 p-6 rounded-2xl transition-all';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-600 text-white';
         badge.textContent = 'CUCI ULANG';
         title.className = 'text-2xl font-extrabold text-amber-950 mt-3';
-        title.textContent = 'Perlu Pencucian & Pemisahan Tutup';
+        title.textContent = 'Perlu Dibersihkan Ulang';
         desc.className = 'text-sm text-amber-800 mt-2 leading-relaxed';
-        desc.innerHTML = 'Resin terverifikasi PET (#1), namun masih terdapat sisa cairan atau cincin tutup HDPE. Arahkan ke bak pencucian awal sebelum pencacahan.';
+        desc.innerHTML = 'Kode resin sesuai, namun masih memerlukan pembersihan ulang atau pemisahan tutup/label sebelum masuk tahap persiapan.';
       } else {
         card.className = 'bg-emerald-50 border-2 border-emerald-500 p-6 rounded-2xl transition-all';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white';
         badge.textContent = 'DITERIMA';
         title.className = 'text-2xl font-extrabold text-emerald-950 mt-3';
-        title.textContent = 'Lolos ke Pencucian & Pencacahan';
+        title.textContent = 'Lolos ke Pembersihan & Pencacahan';
         desc.className = 'text-sm text-emerald-800 mt-2 leading-relaxed';
-        desc.innerHTML = `Seluruh parameter kode resin PET (#1) dan kebersihan terpenuhi. Batch siap diproses menjadi serpihan (flakes) dengan tingkat penerimaan <strong>${rate}%</strong>.`;
+        desc.innerHTML = `Seluruh kriteria pemeriksaan terpenuhi. Batch siap diproses dengan tingkat penerimaan <strong>${rate}%</strong>.`;
       }
     }
 
     function saveQGateResult() {
-      const idx = document.getElementById('qg-batch-select').value;
-      const statusText = document.getElementById('qg-badge').textContent;
-      const initMass = parseFloat(document.getElementById('qg-initial-mass').value) || 0;
-      const accMass = statusText === 'DITOLAK' ? 0 : (parseFloat(document.getElementById('qg-accepted-mass').value) || 0);
+      const idx = parseInt(document.getElementById('qg-batch-select').value || '0', 10);
+      const b = batches[idx];
+      if (!b) return;
 
-      batches[idx].collected = initMass;
-      batches[idx].accepted = accMass;
-      batches[idx].status = statusText === 'DITERIMA' ? 'Diterima' : statusText === 'CUCI ULANG' ? 'Cuci Ulang' : 'Ditolak';
+      const statusText = document.getElementById('qg-badge').textContent;
+      const initMass = Math.max(0, parseFloat(document.getElementById('qg-initial-mass').value) || 0);
+      const accMass = statusText === 'DITOLAK' ? 0 : Math.min(initMass, Math.max(0, parseFloat(document.getElementById('qg-accepted-mass').value) || 0));
+
+      b.collected = initMass;
+      b.accepted = accMass;
+      b.status = statusText === 'DITERIMA' ? 'Diterima' : statusText === 'CUCI ULANG' ? 'Cuci Ulang' : 'Ditolak';
 
       renderAll();
-      showToast(`Status Quality Gate (${batches[idx].status}) tersimpan untuk ${batches[idx].id}`);
+      showToast(`Keputusan Quality Gate (${b.status}) tersimpan untuk ${b.id}`);
     }
 
-    // Mass Balance Calculator Logic
     function calculateMassBalance() {
-      const col = parseFloat(document.getElementById('calc-collected').value) || 0;
-      const acc = parseFloat(document.getElementById('calc-accepted').value) || 0;
-      const flk = parseFloat(document.getElementById('calc-flakes').value) || 0;
-      const fil = parseFloat(document.getElementById('calc-filament').value) || 0;
-      const wat = parseFloat(document.getElementById('calc-water').value) || 0;
-      const pwr = parseFloat(document.getElementById('calc-power').value) || 0;
+      const col = Math.max(0, parseFloat(document.getElementById('calc-collected').value) || 0);
+      const acc = Math.max(0, parseFloat(document.getElementById('calc-accepted').value) || 0);
+      const flk = Math.max(0, parseFloat(document.getElementById('calc-flakes').value) || 0);
+      const fil = Math.max(0, parseFloat(document.getElementById('calc-filament').value) || 0);
+      const wat = Math.max(0, parseFloat(document.getElementById('calc-water').value) || 0);
+      const pwr = Math.max(0, parseFloat(document.getElementById('calc-power').value) || 0);
 
       const accRate = col > 0 ? Math.min(100, (acc / col) * 100) : 0;
       const yldRate = flk > 0 ? Math.min(100, (fil / flk) * 100) : 0;
@@ -1036,25 +1053,28 @@
       document.getElementById('res-water-intensity').textContent = waterInt + ' L/kg';
     }
 
-    // Modal Functions
     function openNewBatchModal() {
-      document.getElementById('modal-new-batch').classList.remove('hidden');
-      document.getElementById('modal-new-batch').classList.add('flex');
+      const modal = document.getElementById('modal-new-batch');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
+
     function closeNewBatchModal() {
-      document.getElementById('modal-new-batch').classList.add('hidden');
-      document.getElementById('modal-new-batch').classList.remove('flex');
+      const modal = document.getElementById('modal-new-batch');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
+
     function createNewBatch() {
       const origin = document.getElementById('new-origin').value;
-      const mass = parseFloat(document.getElementById('new-mass').value) || 10.0;
-      const product = document.getElementById('new-product').value || 'Produk Fungsional Kampus';
+      const mass = Math.max(0.1, parseFloat(document.getElementById('new-mass').value) || 10.0);
+      const product = (document.getElementById('new-product').value || '').trim() || 'Penanda Tanaman & Pengatur Kabel Meja';
       const nextNum = String(batches.length + 1).padStart(2, '0');
 
       const newBatch = {
         id: `PET-2026-B${nextNum}`,
         origin: origin,
-        date: '30 Nov 2026',
+        date: '1 Des 2026',
         status: 'Diterima',
         collected: mass,
         accepted: +(mass * 0.88).toFixed(2),
@@ -1069,21 +1089,21 @@
       batches.unshift(newBatch);
       closeNewBatchModal();
       renderAll();
-      showToast(`Batch ${newBatch.id} berhasil diregistrasi dengan Paspor QR!`);
+      loadBatchToQGate();
+      showToast(`Batch ${newBatch.id} berhasil diregistrasi!`);
     }
 
-    // Init
+    document.getElementById('modal-new-batch').addEventListener('click', function(e) {
+      if (e.target === this) closeNewBatchModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeNewBatchModal();
+    });
+
     renderAll();
+    loadBatchToQGate();
     calculateMassBalance();
   </script>
 </body>
 </html>
-```
-
-Prototipe **PETAFIL** sudah siap digunakan dan dapat langsung Anda jalankan di browser. Di dalamnya tersedia fitur interaktif untuk:
-1. **Quality & Impact Dashboard**: Memantau neraca massa kumulatif, tingkat penerimaan, rendemen filamen, konsumsi air (liter), dan listrik (kWh).
-2. **Material Quality Gate**: Simulasi pemeriksaan fisik botol PET (#1), pemisahan tutup HDPE/label, serta keputusan otomatis (*Diterima*, *Cuci Ulang*, atau *Ditolak*).
-3. **Batch Material Passport**: Tampilan paspor digital berbasis kode QR yang melacak riwayat tiap batch dari titik pengumpulan hingga produk akhir kampus.
-4. **Kalkulator Neraca Massa & KPI**: Menghitung otomatis persentase *Tingkat Penerimaan Bahan* dan *Rendemen Filamen* sesuai rumus pada proposal Anda, serta tabel alur 7 tahap dan estimasi biaya awal.
-
-Apakah Anda ingin menambahkan simulasi pembacaan sensor diameter filamen secara *real-time* atau fitur cetak label QR per batch?
